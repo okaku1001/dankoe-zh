@@ -13,9 +13,21 @@ function paintStatus(){$$('.st[data-slug]').forEach(e=>{const s=status(e.dataset
 function importFile(inp,after){window.DKNotes?.importInput(inp,after)}
 const HN={y:'黄',g:'绿',b:'蓝',p:'粉'};
 // ---------- home ----------
-if(PG==='home'){paintStatus();const q=$('#q');q&&(q.oninput=()=>{const v=q.value.trim().toLowerCase();$$('.card').forEach(c=>{const dq=c.dataset.q||'';c.style.display=!v||dq.includes(v)?'':'none'})});
+if(PG==='home'){paintStatus();const q=$('#q');
+ const filterCards=()=>{
+  if(!q)return;
+  const v=q.value.trim().toLowerCase();
+  const cards=$$('#dankoe .card');
+  let shown=0;
+  cards.forEach(c=>{const ok=!v||(c.dataset.q||'').includes(v);c.style.display=ok?'':'none';if(ok)shown++});
+  let empty=$('#dankoe-empty');
+  if(!empty){empty=document.createElement('p');empty.id='dankoe-empty';empty.className='muted';empty.hidden=true;empty.textContent='没有匹配的标题';$('#dankoe .cards')?.after(empty)}
+  empty.hidden=!(v&&shown===0);
+ };
+ q&&(q.oninput=filterCards);
  const cards=$$('.card[data-slug]');const n=cards.filter(c=>status(c.dataset.slug)==='done').length;$('#homeprog')&&($('#homeprog').textContent=`已读 ${n} / ${cards.length}`);
- const last=J('dk:last',null);if(last){const b=$('#resume');if(b){b.hidden=false;b.href='a/'+last+'.html#resume';b.textContent='继续上次阅读 →'}}}
+ const last=J('dk:last',null);const slug=typeof last==='string'?last:(last&&last.slug);
+ if(slug){const b=$('#resume');if(b){const rec=J('dk:read:'+slug,{});const toClassic=rec.mode==='classic'||(!rec.hash&&rec.pos>300&&rec.mode!=='slide');b.hidden=false;b.href=(toClassic?'classic/':'a/')+slug+'.html#resume';b.textContent='继续上次阅读 →'}}}
 // ---------- article ----------
 if(PG==='article'){const main=$('.reader'),slug=main.dataset.slug,C=$('#content');put('dk:last',JSON.stringify(slug));
  const toc=$('.toc'),rk='dk:read:'+slug;
@@ -82,7 +94,7 @@ if(PG==='article'){const main=$('.reader'),slug=main.dataset.slug,C=$('#content'
  // read status & resume
  const rs=J(rk,{done:false,pos:0}),stat=$('#rstat'),mb=$('#markread');
  const paint=()=>{const r=J(rk,{});mb.textContent=r.done?'✓ 已读（点击取消）':'标记已读';mb.classList.toggle('on',!!r.done);stat.textContent=r.done?'· ✓ 已读':''};paint();
- mb.onclick=()=>{const r=J(rk,{pos:0});r.done=!r.done;W(rk,r);paint()};
+ mb.onclick=()=>{const r=J(rk,{pos:0});r.done=!r.done;r.mode='classic';W(rk,r);paint()};
  const sectionNameAt=pos=>{
   let last=null;
   hs.forEach(h=>{if(h.id&&h.offsetTop<=pos+20)last=h});
@@ -110,9 +122,9 @@ if(wantResume){
  }
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 }
-let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const r=J(rk,{done:false});r.pos=scrollY;r.t=Date.now();const h=document.documentElement;const act=$('#actions');if(act&&scrollY+innerHeight>=act.offsetTop)r.done=true;W(rk,r);paint();paintResume()},400)},{passive:true});
+let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const r=J(rk,{done:false});r.pos=scrollY;r.t=Date.now();if(scrollY>300)r.mode='classic';const h=document.documentElement;const act=$('#actions');if(act&&scrollY+innerHeight>=act.offsetTop)r.done=true;W(rk,r);paint();paintResume()},400)},{passive:true});
 /* 切后台/关闭标签时别等防抖，立即落一次，避免续读位置偏旧 */
-addEventListener('pagehide',()=>{const r=J(rk,{done:false});r.pos=scrollY;r.t=Date.now();W(rk,r)});
+addEventListener('pagehide',()=>{const r=J(rk,{done:false});r.pos=scrollY;r.t=Date.now();if(scrollY>300)r.mode='classic';W(rk,r)});
  // actions
  const ak='dk:act:'+slug,ACT=()=>J(ak,{checks:{},ans:{}}),sv=$('.actions .saved');
  $$('.act').forEach(li=>{const id=li.dataset.id,cb=$('input',li),tx=$('textarea',li),a=ACT();cb.checked=!!a.checks[id];li.classList.toggle('done',cb.checked);if(tx){tx.value=a.ans[id]||'';if(tx.value&&tx.closest('details'))tx.closest('details').open=true}

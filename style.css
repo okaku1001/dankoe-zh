@@ -68,6 +68,7 @@ a:hover{opacity:.88}
   text-decoration:none;padding:11px 22px;border-radius:999px;font-size:14.5px;
 }
 .btn.ghost{background:transparent;border:1px solid var(--acc);color:var(--acc)}
+#resume[hidden],a.btn[hidden]{display:none!important}
 .prog{margin-left:12px;color:var(--mu);font-size:14px;display:inline-block;white-space:nowrap}
 
 .wrap{max-width:1080px;margin:auto;padding:52px 28px}

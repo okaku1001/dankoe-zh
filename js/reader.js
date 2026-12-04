@@ -375,6 +375,45 @@
     return window.DK_READER || {};
   }
 
+  function storageGet(k) {
+    try { return localStorage.getItem(k); } catch { return null; }
+  }
+  function storagePut(k, v) {
+    try { localStorage.setItem(k, v); return true; } catch { return false; }
+  }
+  function storageJSON(k, fallback) {
+    try {
+      const raw = storageGet(k);
+      return raw == null ? fallback : JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  }
+  function storageWrite(k, v) {
+    return storagePut(k, JSON.stringify(v));
+  }
+  function essaySlug() {
+    return String(cfg().essayId || document.body.dataset.slug || "").replace(/^.*\//, "");
+  }
+  function readKey() {
+    const slug = essaySlug();
+    return slug ? "dk:read:" + slug : "";
+  }
+  function saveProgress() {
+    const slug = essaySlug();
+    if (!slug || !state.deck) return;
+    storageWrite("dk:last", slug);
+    const key = readKey();
+    const rec = storageJSON(key, { done: false, pos: 0 });
+    const last = Math.max(0, (state.flat || []).length - 1);
+    const idx = flatIndexOf(state.scene, state.beat);
+    rec.hash = hashFor(state.scene, state.beat);
+    rec.mode = "slide";
+    rec.t = Date.now();
+    if (last >= 0 && idx >= last) rec.done = true;
+    storageWrite(key, rec);
+  }
+
   function classicOnlyId(id) {
     return /^(actions|enfull)$/i.test(id);
   }
@@ -391,14 +430,13 @@
     return null;
   }
 
-  function parseHash() {
-    const raw = (location.hash || "").replace(/^#/, "");
+  function parseHashValue(raw) {
     if (!raw) return { scene: 0, beat: 0 };
     const m = raw.match(/^([A-Za-z][A-Za-z0-9]*)(?:-(\d+))?$/);
     if (!m) return { scene: 0, beat: 0 };
     const id = m[1];
     if (classicOnlyId(id) && cfg().classicUrl) {
-      return { redirect: cfg().classicUrl + location.hash };
+      return { redirect: cfg().classicUrl + "#"+ raw };
     }
     const si = state.deck.scenes.findIndex((s) => s.id === id);
     if (si >= 0) {
@@ -411,6 +449,15 @@
     const hit = findPid(id);
     if (hit) return hit;
     return { scene: 0, beat: 0 };
+  }
+  function parseHash() {
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (raw === "resume") {
+      const rec = storageJSON(readKey(), null);
+      const saved = rec && rec.hash ? String(rec.hash).replace(/^#/, "") : "";
+      return parseHashValue(saved);
+    }
+    return parseHashValue(raw);
   }
 
   function setHash(si, bi) {
@@ -653,7 +700,7 @@
       links.appendChild(a);
     };
     add(meta.home || "../index.html", "返回首页");
-    add(meta.classic, "原版排印（划线、听读、行动卡）");
+    add(meta.classic, "原版排印（中英对照、划线、听读、行动卡）");
     add(meta.notes || "../notes.html", "我的笔记");
     add(meta.glossary || "../glossary.html", "概念词典");
     if (meta.prev) add(meta.prev.href, "上一篇：" + meta.prev.title);
@@ -957,6 +1004,7 @@
     state.beat = bi;
     state.busy = false;
     setHash(si, bi);
+    saveProgress();
     updateHud();
     updateScrub();
     const light = (opts && opts.light) || state.scrubbing;
@@ -1727,6 +1775,10 @@
     bindChrome();
     setupTapHint();
     pokeIdle();
+    window.addEventListener("pagehide", saveProgress);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") saveProgress();
+    });
   }
 
   start().catch((err) => {

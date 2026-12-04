@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {JSDOM}=require('jsdom');
-function dom(file='a/01.html',initial={}) {
+function dom(file='classic/01.html',initial={}) {
   const html=fs.readFileSync(path.join(__dirname,'..',file),'utf8');
   const d=new JSDOM(html,{url:'https://local.test/dankoe-zh/'+file,runScripts:'outside-only',pretendToBeVisual:true});
   const w=d.window;
@@ -14,13 +14,13 @@ function dom(file='a/01.html',initial={}) {
   w.HTMLElement.prototype.scrollIntoView=()=>{};
   w.ResizeObserver=class{observe(){}disconnect(){}};
   for(const [k,v] of Object.entries(initial))w.localStorage.setItem(k,v);
-  for(const file of ['meta.js','notes-core.js','notes-ui.js','app.js'])w.eval(fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
+  for(const file of ['notes-core.js','notes-ui.js','app.js'])w.eval(fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
   return d;
 }
 const buttons=(w,label)=>[...w.document.querySelectorAll('button')].find(b=>b.textContent===label);
 
 test('article keeps existing TOC and adds a mobile outline control',()=>{
-  const d=dom('a/n03.html'),w=d.window,doc=w.document;
+  const d=dom('classic/n03.html'),w=d.window,doc=w.document;
   const toc=doc.querySelector('#article-toc')||doc.querySelector('.toc');
   assert(toc);
   const hrefs=[...toc.querySelectorAll('a')].map(a=>a.getAttribute('href'));
@@ -37,9 +37,9 @@ test('article keeps existing TOC and adds a mobile outline control',()=>{
 });
 
 test('outline lists the same headings as the article and does not rewrite the body',()=>{
-  const html=fs.readFileSync(path.join(__dirname,'..','a/n12.html'),'utf8');
+  const html=fs.readFileSync(path.join(__dirname,'..' ,'classic/n12.html'),'utf8');
   const before=html.split('<article id="content">')[1].split('</article>')[0];
-  const d=dom('a/n12.html'),w=d.window,doc=w.document;
+  const d=dom('classic/n12.html'),w=d.window,doc=w.document;
   const after=doc.querySelector('#content').innerHTML;
   // jsdom may normalize, compare text of locked Chinese headings
   const ids=[...doc.querySelectorAll('#content h2[id],#content h3[id]')].map(h=>h.id);
@@ -51,7 +51,7 @@ test('outline lists the same headings as the article and does not rewrite the bo
 });
 
 test('saved reading position appears in the outline and jumps back',()=>{
-  const d=dom('a/01.html',{'dk:read:01':JSON.stringify({done:false,pos:800,t:1})});
+  const d=dom('classic/01.html',{'dk:read:01':JSON.stringify({done:false,pos:800,t:1})});
   const w=d.window,btn=w.document.querySelector('.toc-resume');
   assert(btn);assert.equal(btn.hidden,false);
   assert.match(btn.textContent,/回到上次/);
