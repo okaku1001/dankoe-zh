@@ -931,6 +931,27 @@ html[data-theme="dark"] .classic-banner{background:#2a241f;color:#e2d3bf}
 .path-continue-k{margin:0 0 .35em;color:var(--mu);font-size:13px}
 .path-continue a{color:var(--fg);text-decoration:none;font-family:var(--serif);font-size:1.05em;line-height:1.5}
 .path-continue a:hover{color:var(--acc)}
+
+/* 灵性主时刻：一条路径读齐时，文末安静落下（仅此处动效） */
+.path-moment-line{
+  margin:0 0 .55em;font-family:var(--serif);font-size:clamp(1.15rem,2.2vw,1.35rem);
+  font-weight:600;letter-spacing:.02em;line-height:1.45;color:var(--fg);
+}
+.path-moment .path-continue-k{margin-bottom:.55em}
+.path-moment.path-continue{padding-top:1.45em}
+@media (prefers-reduced-motion: no-preference){
+  .path-moment.is-settling .path-moment-line{
+    animation:pathMomentIn .85s cubic-bezier(.22,.61,.36,1) both;
+  }
+}
+@keyframes pathMomentIn{
+  from{opacity:0;transform:translateY(.45em)}
+  to{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion: reduce){
+  .path-moment-line{animation:none!important;opacity:1;transform:none}
+  .path-moment.is-settling .path-moment-line{animation:none!important}
+}
 .all-jump{margin:.35em 0 .8em;font-size:15px;color:var(--mu)}
 .all-jump a{color:var(--acc);text-decoration:none}
 .all-jump a:hover{color:var(--fg)}

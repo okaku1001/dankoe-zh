@@ -98,6 +98,47 @@ if(PG==='article'){const main=$('.reader'),slug=main.dataset.slug,C=$('#content'
    pn.before(box);
   }
  }
+ const pathAllDone=()=>!!(pathCtx&&pathCtx.path.slugs.every(s=>status(s)==='done'));
+ const paintPathMoment=(animate)=>{
+  if(!pathCtx)return;
+  const box=$('.path-continue');if(!box)return;
+  const done=pathAllDone();
+  box.classList.toggle('path-moment',done);
+  let line=box.querySelector('.path-moment-line');
+  const k=box.querySelector('.path-continue-k');
+  if(done){
+   if(!line){
+    line=document.createElement('p');
+    line.className='path-moment-line';
+    line.setAttribute('role','status');
+    box.prepend(line);
+   }
+   line.textContent=pathCtx.path.name+' · 已经读齐';
+   if(k)k.textContent=pathCtx.path.name+' · '+pathCtx.total+' / '+pathCtx.total;
+   if(!pathCtx.next){
+    const a=box.querySelector('a');
+    if(a){a.href='../index.html#paths';a.textContent='回到「从这里读起」'}
+   }
+   if(animate){
+    let reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+    let seen=false;try{seen=!!sessionStorage.getItem('dk:spirit:path:'+pathCtx.path.id)}catch(e){}
+    if(!reduce&&!seen){
+     box.classList.remove('is-settling');
+     void box.offsetWidth;
+     box.classList.add('is-settling');
+     try{sessionStorage.setItem('dk:spirit:path:'+pathCtx.path.id,'1')}catch(e){}
+     const clear=()=>box.classList.remove('is-settling');
+     line.addEventListener('animationend',clear,{once:true});
+     setTimeout(clear,1200);
+    }
+   }
+  }else{
+   if(line)line.remove();
+   box.classList.remove('is-settling');
+   if(k)k.textContent=pathCtx.path.name+' · '+(pathCtx.index+1)+' / '+pathCtx.total;
+  }
+ };
+ paintPathMoment(false);
 
  const toc=$('.toc'),rk='dk:read:'+slug;
  const hs=[...$$('#content h2[id],#content h3[id]'),$('#actions')].filter(Boolean);
@@ -162,8 +203,8 @@ if(PG==='article'){const main=$('.reader'),slug=main.dataset.slug,C=$('#content'
  tg('#enpar','par','dk:par');tg('#enall','enall','dk:enall');
  // read status & resume
  const rs=J(rk,{done:false,pos:0}),stat=$('#rstat'),mb=$('#markread');
- const paint=()=>{const r=J(rk,{});mb.textContent=r.done?'✓ 已读（点击取消）':'标记已读';mb.classList.toggle('on',!!r.done);stat.textContent=r.done?'· ✓ 已读':''};paint();
- mb.onclick=()=>{const r=J(rk,{pos:0});r.done=!r.done;r.mode='classic';W(rk,r);paint()};
+ const paint=()=>{const r=J(rk,{});mb.textContent=r.done?'✓ 已读（点击取消）':'标记已读';mb.classList.toggle('on',!!r.done);stat.textContent=r.done?'· ✓ 已读':'';paintPathMoment(false)};paint();
+ mb.onclick=()=>{const r=J(rk,{pos:0});const was=pathAllDone();r.done=!r.done;r.mode='classic';W(rk,r);paint();paintPathMoment(!was&&pathAllDone())};
  const sectionNameAt=pos=>{
   let last=null;
   hs.forEach(h=>{if(h.id&&h.offsetTop<=pos+20)last=h});
@@ -191,7 +232,7 @@ if(wantResume){
  }
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 }
-let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const r=J(rk,{done:false});r.pos=scrollY;r.t=Date.now();if(scrollY>300)r.mode='classic';const h=document.documentElement;const act=$('#actions');if(act&&scrollY+innerHeight>=act.offsetTop)r.done=true;W(rk,r);paint();paintResume()},400)},{passive:true});
+let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const r=J(rk,{done:false});r.pos=scrollY;r.t=Date.now();if(scrollY>300)r.mode='classic';const h=document.documentElement;const act=$('#actions');const was=pathAllDone();if(act&&scrollY+innerHeight>=act.offsetTop)r.done=true;W(rk,r);paint();paintPathMoment(!was&&pathAllDone());paintResume()},400)},{passive:true});
 /* 切后台/关闭标签时别等防抖，立即落一次，避免续读位置偏旧 */
 addEventListener('pagehide',()=>{const r=J(rk,{done:false});r.pos=scrollY;r.t=Date.now();if(scrollY>300)r.mode='classic';W(rk,r)});
  // actions
