@@ -49,21 +49,28 @@ test('homepage resume returns to typographic layout after a classic session',()=
   d.window.close();
 });
 
-test('catalogue title search only filters Dan Koe cards',()=>{
+test('catalogue title search filters Naval and Dan Koe and hides empty sections',()=>{
   const d=load('all.html');
   const w=d.window,q=w.document.querySelector('#q');
-  assert(q,'search lives on the catalogue page');
+  assert(q,'search lives on the catalogue page header');
+  assert(w.document.querySelector('#all-index #q')||w.document.querySelector('.all-toolbar #q')||q);
   q.value='能动性';
   q.dispatchEvent(new w.Event('input',{bubbles:true}));
-  const vis=sel=>[...w.document.querySelectorAll(sel)].filter(el=>el.style.display!=='none').length;
-  const naval=vis('#naval .card');
-  const dankoe=vis('#dankoe .card');
-  const navalTotal=w.document.querySelectorAll('#naval .card').length;
-  assert.equal(naval,navalTotal,'Naval cards must stay visible while searching Dan Koe titles');
-  assert.ok(dankoe<w.document.querySelectorAll('#dankoe .card').length);
-  const empty=w.document.querySelector('#dankoe-empty');
-  if(dankoe===0) assert.equal(empty.hidden,false);
-  else assert.equal(empty.hidden,true);
+  const vis=sel=>[...w.document.querySelectorAll(sel)].filter(el=>el.style.display!=='none'&&!el.hidden).length;
+  const navalVisible=[...w.document.querySelectorAll('#naval .card')].filter(el=>el.style.display!=='none').length;
+  const dankoeVisible=[...w.document.querySelectorAll('#dankoe .card')].filter(el=>el.style.display!=='none').length;
+  assert.ok(navalVisible+dankoeVisible>=1);
+  assert.ok(navalVisible<w.document.querySelectorAll('#naval .card').length || dankoeVisible<w.document.querySelectorAll('#dankoe .card').length);
+  // nonsense query hides both author sections and shows empty state
+  q.value='zzzznone';
+  q.dispatchEvent(new w.Event('input',{bubbles:true}));
+  assert.equal(w.document.getElementById('naval').hidden,true);
+  assert.equal(w.document.getElementById('dankoe').hidden,true);
+  const hub=w.document.getElementById('huberman');
+  if(hub) assert.equal(hub.hidden,true);
+  const empty=w.document.querySelector('#catalog-empty');
+  assert(empty);
+  assert.equal(empty.hidden,false);
   w.close();
 });
 

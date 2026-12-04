@@ -17,11 +17,26 @@ if(PG==='home'||PG==='all'){paintStatus();const q=$('#q');
  const filterCards=()=>{
   if(!q)return;
   const v=q.value.trim().toLowerCase();
-  const cards=$$('#dankoe .card');
   let shown=0;
-  cards.forEach(c=>{const ok=!v||(c.dataset.q||'').includes(v);c.style.display=ok?'':'none';if(ok)shown++});
-  let empty=$('#dankoe-empty');
-  if(!empty){empty=document.createElement('p');empty.id='dankoe-empty';empty.className='muted';empty.hidden=true;empty.className='empty-state';empty.innerHTML='<p class="t">没有找到匹配的篇目</p><p class="d">换个词试试，或<a href="#dankoe">回到 Dan Koe 列表顶部</a>。</p>';$('#dankoe .cards')?.after(empty)}
+  ['#naval','#dankoe'].forEach(sel=>{
+   const sec=$(sel);if(!sec)return;
+   let secShown=0;
+   $$('.card',sec).forEach(c=>{
+    const hay=((c.dataset.q||'')+' '+(c.textContent||'')).toLowerCase();
+    const ok=!v||hay.includes(v);
+    c.style.display=ok?'':'none';
+    if(ok){shown++;secShown++}
+   });
+   sec.hidden=!!v&&secShown===0;
+  });
+  const hub=$('#huberman');if(hub)hub.hidden=!!v;
+  let empty=$('#catalog-empty');
+  if(!empty){
+   empty=document.createElement('p');empty.id='catalog-empty';empty.className='empty-state';empty.hidden=true;
+   empty.innerHTML='<p class="t">没有找到匹配的篇目</p><p class="d">换个词试试，或<a href="#all-index">回到全部篇目顶部</a>。</p>';
+   const host=$('#all-index')||$('#dankoe');
+   host?.after(empty);
+  }
   empty.hidden=!(v&&shown===0);
  };
  q&&(q.oninput=filterCards);
@@ -33,7 +48,7 @@ if(PG==='home'||PG==='all'){paintStatus();const q=$('#q');
   const n=slugs.filter(s=>status(s)==='done').length;
   const h3=pathEl.querySelector('h3');if(!h3)return;
   let el=pathEl.querySelector('.path-prog');
-  if(!el){el=document.createElement('span');el.className='path-prog';h3.append(el)}
+  if(!el){el=document.createElement('span');el.className='path-prog';h3.insertAdjacentElement('afterend',el)}
   el.textContent=`${n} / ${slugs.length}`;
   el.classList.toggle('zero', n===0);
  });
