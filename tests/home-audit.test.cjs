@@ -121,3 +121,70 @@ test('catalogue page keeps every Naval and Dan Koe entry plus Huberman anchor',(
   assert(doc.querySelector('#q'));
   d.window.close();
 });
+
+function loadWithPaths(file, initial={}) {
+  const html=fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+  const d=new JSDOM(html,{url:'https://local.test/dankoe-zh/'+file,runScripts:'outside-only',pretendToBeVisual:true});
+  const w=d.window;
+  const css=w.document.createElement('style');
+  css.textContent=fs.readFileSync(path.join(__dirname,'..','style.css'),'utf8');
+  w.document.head.append(css);
+  w.matchMedia=q=>({matches:false,addListener(){},removeListener(){}});
+  for (const [k,v] of Object.entries(initial)) w.localStorage.setItem(k,v);
+  w.eval(fs.readFileSync(path.join(__dirname,'..','js/reading-paths.js'),'utf8'));
+  w.eval(fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8'));
+  return d;
+}
+
+test('homepage resume names the last article',()=>{
+  const d=loadWithPaths('index.html',{
+    'dk:last':JSON.stringify({slug:'01',title:'未来十年最重要的一项技能'}),
+    'dk:read:01':JSON.stringify({done:false,hash:'#s2-3',mode:'slide',t:1})
+  });
+  const b=d.window.document.querySelector('#resume');
+  assert.equal(b.hidden,false);
+  assert.equal(b.getAttribute('href'),'a/01.html#resume');
+  assert.match(b.textContent,/未来十年最重要的一项技能/);
+  d.window.close();
+});
+
+test('start paths show a quiet done count',()=>{
+  const d=loadWithPaths('index.html',{
+    'dk:read:01':JSON.stringify({done:true,t:1}),
+    'dk:read:03':JSON.stringify({done:true,t:1})
+  });
+  const intro=[...d.window.document.querySelectorAll('.path')].find(p=>/入门/.test(p.querySelector('h3').textContent));
+  assert(intro);
+  const prog=intro.querySelector('.path-prog');
+  assert(prog);
+  assert.equal(prog.textContent,'2 / 4');
+  d.window.close();
+});
+
+test('catalogue page points back to the start path and jumps to authors',()=>{
+  const d=loadWithPaths('all.html');
+  const jump=d.window.document.querySelector('.all-jump');
+  assert(jump);
+  assert(jump.querySelector('a[href="#naval"]'));
+  assert(jump.querySelector('a[href="#dankoe"]'));
+  assert(jump.querySelector('a[href="#huberman"]'));
+  const lead=d.window.document.querySelector('#all-index .path-lead a');
+  assert.equal(lead.getAttribute('href'),'index.html#paths');
+  d.window.close();
+});
+
+test('classic intro essay offers the next essay on the start path, not the chronological neighbour',()=>{
+  const d=loadWithPaths('classic/01.html');
+  const crumb=d.window.document.querySelector('.path-crumb');
+  assert(crumb);
+  assert.match(crumb.textContent,/入门/);
+  assert.match(crumb.textContent,/1\s*\/\s*4/);
+  const next=d.window.document.querySelector('.path-continue a');
+  assert(next);
+  assert.equal(next.getAttribute('href'),'03.html');
+  assert.match(next.textContent,/如何用一天时间/);
+  const chrono=d.window.document.querySelector('.pn a.r');
+  assert(chrono);
+  assert.equal(chrono.getAttribute('href'),'02.html');
+  d.window.close();
+});

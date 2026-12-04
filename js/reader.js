@@ -402,7 +402,8 @@
   function saveProgress() {
     const slug = essaySlug();
     if (!slug || !state.deck) return;
-    storageWrite("dk:last", slug);
+    const lastTitle=(state.deck&&state.deck.meta&&state.deck.meta.title)||(window.DKPaths&&DKPaths.title(slug))||"";
+    storageWrite("dk:last", lastTitle?{slug,title:lastTitle}:slug);
     const key = readKey();
     const rec = storageJSON(key, { done: false, pos: 0 });
     const last = Math.max(0, (state.flat || []).length - 1);
@@ -703,6 +704,9 @@
     add(meta.classic, "原版排印（中英对照、划线、听读、行动卡）");
     add(meta.notes || "../notes.html", "我的笔记");
     add(meta.glossary || "../glossary.html", "概念词典");
+    const ctx=window.DKPaths&&meta.id&&DKPaths.context(meta.id);
+    if (ctx&&ctx.next) add(ctx.next+".html", ctx.path.name+" · 下一篇："+DKPaths.title(ctx.next));
+    else if (ctx&&!ctx.next) add("../index.html#paths", "这条路径已经读完，回到「从这里读起」");
     if (meta.prev) add(meta.prev.href, "上一篇：" + meta.prev.title);
     if (meta.next) add(meta.next.href, "下一篇：" + meta.next.title);
     body.appendChild(links);

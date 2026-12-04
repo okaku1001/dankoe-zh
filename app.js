@@ -27,8 +27,17 @@ if(PG==='home'||PG==='all'){paintStatus();const q=$('#q');
  q&&(q.oninput=filterCards);
  const cards=$$('.card[data-slug]');
  if($('#homeprog')&&cards.length){const n=cards.filter(c=>status(c.dataset.slug)==='done').length;$('#homeprog').textContent=`已读 ${n} / ${cards.length}`}
- const last=J('dk:last',null);const slug=typeof last==='string'?last:(last&&last.slug);
- if(slug){const b=$('#resume');if(b){const rec=J('dk:read:'+slug,{});const toClassic=rec.mode==='classic'||(!rec.hash&&rec.pos>300&&rec.mode!=='slide');b.hidden=false;b.href=(toClassic?'classic/':'a/')+slug+'.html#resume';b.textContent='继续上次阅读 →'}}}
+ $$('.path').forEach(pathEl=>{
+  const slugs=$$('a[data-slug]',pathEl).map(a=>a.dataset.slug).filter(Boolean);
+  if(!slugs.length)return;
+  const n=slugs.filter(s=>status(s)==='done').length;
+  const h3=pathEl.querySelector('h3');if(!h3)return;
+  let el=pathEl.querySelector('.path-prog');
+  if(!el){el=document.createElement('span');el.className='path-prog';h3.append(el)}
+  el.textContent=`${n} / ${slugs.length}`;
+ });
+ const last=J('dk:last',null);const slug=(window.DKPaths?DKPaths.lastSlug(last):(typeof last==='string'?last:(last&&last.slug)));
+ if(slug){const b=$('#resume');if(b){const rec=J('dk:read:'+slug,{});const toClassic=rec.mode==='classic'||(!rec.hash&&rec.pos>300&&rec.mode!=='slide');b.hidden=false;b.href=(toClassic?'classic/':'a/')+slug+'.html#resume';const ttl=window.DKPaths?DKPaths.lastTitle(last):'';b.textContent=ttl?`继续读：${ttl}`:'继续上次阅读 →'}}}
 // ---------- glossary ----------
 if(PG==='glossary'){
  const q=$('#gq');
@@ -48,7 +57,32 @@ if(PG==='glossary'){
  });
 }
 // ---------- article ----------
-if(PG==='article'){const main=$('.reader'),slug=main.dataset.slug,C=$('#content');put('dk:last',JSON.stringify(slug));
+if(PG==='article'){const main=$('.reader'),slug=main.dataset.slug,C=$('#content');
+ const pageTitle=(($('.reader h1')||{}).textContent||'').trim();
+ put('dk:last',JSON.stringify(pageTitle?{slug,title:pageTitle}:slug));
+ const pathCtx=window.DKPaths&&DKPaths.context(slug);
+ if(pathCtx){
+  const tb=$('.title-block');
+  if(tb&&!$('.path-crumb')){
+   const crumb=document.createElement('p');
+   crumb.className='path-crumb';
+   crumb.innerHTML=`<a href="../index.html#paths">${DKPaths.esc(pathCtx.path.name)}</a> · ${pathCtx.index+1} / ${pathCtx.total}`;
+   const kicker=$('.kicker',tb);
+   if(kicker)kicker.after(crumb);else tb.prepend(crumb);
+  }
+  const pn=$('.pn');
+  if(pn&&!$('.path-continue')){
+   const box=document.createElement('nav');
+   box.className='path-continue';
+   box.setAttribute('aria-label','阅读路径');
+   const bits=[`<p class="path-continue-k">${DKPaths.esc(pathCtx.path.name)} · ${pathCtx.index+1} / ${pathCtx.total}</p>`];
+   if(pathCtx.next) bits.push(`<a href="${DKPaths.esc(pathCtx.next)}.html">下一篇：${DKPaths.esc(DKPaths.title(pathCtx.next))}</a>`);
+   else bits.push('<a href="../index.html#paths">这条路径已经读完，回到「从这里读起」</a>');
+   box.innerHTML=bits.join('');
+   pn.before(box);
+  }
+ }
+
  const toc=$('.toc'),rk='dk:read:'+slug;
  const hs=[...$$('#content h2[id],#content h3[id]'),$('#actions')].filter(Boolean);
  const links=()=>toc?$$('a[href^="#"]',toc):[];

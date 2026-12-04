@@ -876,4 +876,18 @@ html[data-theme="dark"] .classic-banner{background:#2a241f;color:#e2d3bf}
 .more-paths summary:hover,.more-paths summary:focus-visible{color:var(--fg)}
 .more-paths summary:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .more-paths .paths{margin-top:12px}
+.path-prog{margin-left:.55em;color:var(--mu);font-weight:400;font-size:13px;font-family:var(--sans);letter-spacing:0}
+.path-crumb{margin:.35em 0 0;font-size:13.5px;color:var(--mu)}
+.path-crumb a{color:var(--acc);text-decoration:none}
+.path-crumb a:hover{color:var(--fg)}
+.path-continue{margin:2.4em 0 0;padding:1.1em 0 0;border-top:1px solid var(--line)}
+.path-continue-k{margin:0 0 .35em;color:var(--mu);font-size:13px}
+.path-continue a{color:var(--fg);text-decoration:none;font-family:var(--serif);font-size:1.05em;line-height:1.5}
+.path-continue a:hover{color:var(--acc)}
+.all-jump{margin:.35em 0 .8em;font-size:15px;color:var(--mu)}
+.all-jump a{color:var(--acc);text-decoration:none}
+.all-jump a:hover{color:var(--fg)}
+#naval,#dankoe,#huberman,#paths{scroll-margin-top:72px}
+#resume{max-width:min(36rem,100%);white-space:normal;line-height:1.4}
+
 #glossary-empty[hidden],#dankoe-empty[hidden]{display:none!important}
