@@ -48,3 +48,17 @@ mark.nb-mark[data-has-note]{border-bottom:2px solid var(--acc)}
 mark.nb-found{outline:3px solid var(--acc);outline-offset:3px}
 @media(max-width:600px){.nb-head{padding:12px}.nb-head h2{font-size:18px}.nb-body{padding:4px 12px 18px}.nb-card{padding:12px}.nb-dialog{max-height:calc(100dvh - 16px);width:calc(100vw - 16px);max-width:calc(100vw - 16px)}.nb-buttons>*{max-width:100%}.nb-status{font-size:12px;padding:8px 10px}.nb-reader-button{margin-bottom:6px}}
 .nb-status{pointer-events:auto;display:flex;align-items:center;gap:12px;justify-content:space-between}.nb-status button{flex:none;background:none;color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:6px;cursor:pointer}.nb-local-status{position:sticky;top:0;z-index:1}
+
+@media (prefers-reduced-motion: reduce){
+  .nb-empty .flt{animation:none}
+  .nb-empty .tip{opacity:.85}
+}
+.nb-empty{
+  text-align:left;padding:28px 18px 32px;max-width:28rem;margin:1.2rem auto;
+  border:1px dashed color-mix(in srgb,var(--line) 90%,var(--acc));
+  border-radius:14px;background:color-mix(in srgb,var(--card) 90%,var(--bg));
+}
+.nb-empty svg{margin:0 0 14px}
+.nb-empty .t{font-size:1.15rem;margin:0 0 .4rem}
+.nb-empty .d{font-size:14px;line-height:1.75}
+.nb-empty .h a{color:var(--acc);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--acc) 30%,transparent)}

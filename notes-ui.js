@@ -164,7 +164,7 @@
     openDialog(article?'本篇阅读笔记':'全部阅读笔记');warning(body);
     const bar=el('div','nb-buttons');backupButtons(bar);body.append(bar);
     const list=store.notes.filter(r=>!article||r.article===article).sort((a,b)=>b.updatedAt-a.updatedAt);
-    if(!list.length)body.append(emptyStateEl('pen','还没有划线','回到正文，选一段文字，点「高亮」或「记笔记」就能收进来。','（轻点纸页，会有回应）'));
+    if(!list.length)body.append(emptyStateEl('pen','纸页还是空白的','回到一篇正文，选中想留下的句子，点「高亮」或「记笔记」。','划线只保存在这台浏览器里。'));
     list.forEach(r=>body.append(recordCard(r)));body.append(button('AI：组合指定笔记',()=>showAI(list[0]||null)));
     focusFirst();
   }
@@ -241,7 +241,7 @@
     const filter=el('select');filter.setAttribute('aria-label','按文章筛选笔记');filter.append(el('option','','全部文章'));
     const articles=new Map(store.notes.map(r=>[r.article,r.title]));
     for(const [v,t] of articles){const o=el('option','',t);o.value=v;filter.append(o);}filter.options[0].value='';
-    const list=el('div');function draw(){list.replaceChildren();const rs=store.notes.filter(r=>!filter.value||r.article===filter.value).sort((a,b)=>b.updatedAt-a.updatedAt);rs.forEach(r=>list.append(recordCard(r)));if(!rs.length)list.append(emptyStateEl('lines','还没有笔记','打开文章或短帖，选中文字即可高亮、记笔记。'));}
+    const list=el('div');function draw(){list.replaceChildren();const rs=store.notes.filter(r=>!filter.value||r.article===filter.value).sort((a,b)=>b.updatedAt-a.updatedAt);rs.forEach(r=>list.append(recordCard(r)));if(!rs.length){const e=emptyStateEl('lines','还没有笔记','从「从这里读起」打开一篇，选中文字即可高亮、记笔记。划线会汇总在这里。');const go=el('p','h');const a=el('a','','去从这里读起');a.href=(R||'')+'index.html#paths';go.append(a);e.append(go);list.append(e);}}
     box.append(filter,button('组合笔记，用 AI 思考',()=>showAI(null)),list);draw();filter.onchange=draw;
     // Retain original action-card answers, rendered as text, never HTML.
     const M=window.DKMETA||{};

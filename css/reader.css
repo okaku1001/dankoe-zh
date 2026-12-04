@@ -57,7 +57,7 @@ html,body,#stage,.beat,h1.title,.block,.lead,.kicker,.list,.questions,.card,.toc
   position:fixed;inset:0;z-index:80;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:var(--bg);color:var(--mu);
-  font-family:var(--sans);font-size:14px;letter-spacing:.12em;
+  font-family:var(--serif);font-size:15px;letter-spacing:.04em;line-height:1.6;
   transition:opacity .8s var(--ease),visibility .8s;
 }
 #load.hide{opacity:0;visibility:hidden;pointer-events:none}
@@ -681,9 +681,12 @@ html[data-theme="dark"] .toc-hit mark{
   padding-top:max(.7rem, env(safe-area-inset-top, 0px));
   padding-left:max(1.15rem, calc(env(safe-area-inset-left, 0px) + .7rem));
   padding-right:max(1.15rem, calc(env(safe-area-inset-right, 0px) + .7rem));
-  font-family:var(--sans);font-size:12px;letter-spacing:.04em;
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.03em;
   color:var(--mu);
-  background:linear-gradient(to bottom, color-mix(in srgb, var(--bg) 92%, transparent), transparent);
+  background:color-mix(in srgb,var(--bg) 90%,transparent);
+  backdrop-filter:blur(10px) saturate(1.05);
+  -webkit-backdrop-filter:blur(10px) saturate(1.05);
+  border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);
   transition:opacity .6s var(--ease);
   pointer-events:none;
 }

@@ -21,12 +21,12 @@ if(PG==='home'||PG==='all'){paintStatus();const q=$('#q');
   let shown=0;
   cards.forEach(c=>{const ok=!v||(c.dataset.q||'').includes(v);c.style.display=ok?'':'none';if(ok)shown++});
   let empty=$('#dankoe-empty');
-  if(!empty){empty=document.createElement('p');empty.id='dankoe-empty';empty.className='muted';empty.hidden=true;empty.textContent='没有匹配的标题';$('#dankoe .cards')?.after(empty)}
+  if(!empty){empty=document.createElement('p');empty.id='dankoe-empty';empty.className='muted';empty.hidden=true;empty.className='empty-state';empty.innerHTML='<p class="t">没有找到匹配的篇目</p><p class="d">换个词试试，或<a href="#dankoe">回到 Dan Koe 列表顶部</a>。</p>';$('#dankoe .cards')?.after(empty)}
   empty.hidden=!(v&&shown===0);
  };
  q&&(q.oninput=filterCards);
  const cards=$$('.card[data-slug]');
- if($('#homeprog')&&cards.length){const n=cards.filter(c=>status(c.dataset.slug)==='done').length;$('#homeprog').textContent=`已读 ${n} / ${cards.length}`}
+ if($('#homeprog')&&cards.length){const n=cards.filter(c=>status(c.dataset.slug)==='done').length;$('#homeprog').textContent=n?`已读 ${n} / ${cards.length}`:`还没标已读 · 共 ${cards.length} 篇`;$('#homeprog').classList.toggle('zero',n===0)}
  $$('.path').forEach(pathEl=>{
   const slugs=$$('a[data-slug]',pathEl).map(a=>a.dataset.slug).filter(Boolean);
   if(!slugs.length)return;
@@ -35,6 +35,7 @@ if(PG==='home'||PG==='all'){paintStatus();const q=$('#q');
   let el=pathEl.querySelector('.path-prog');
   if(!el){el=document.createElement('span');el.className='path-prog';h3.append(el)}
   el.textContent=`${n} / ${slugs.length}`;
+  el.classList.toggle('zero', n===0);
  });
  const last=J('dk:last',null);const slug=(window.DKPaths?DKPaths.lastSlug(last):(typeof last==='string'?last:(last&&last.slug)));
  if(slug){const b=$('#resume');if(b){const rec=J('dk:read:'+slug,{});const toClassic=rec.mode==='classic'||(!rec.hash&&rec.pos>300&&rec.mode!=='slide');b.hidden=false;b.href=(toClassic?'classic/':'a/')+slug+'.html#resume';const ttl=window.DKPaths?DKPaths.lastTitle(last):'';b.textContent=ttl?`继续读：${ttl}`:'继续上次阅读 →'}}}
@@ -52,7 +53,7 @@ if(PG==='glossary'){
    a.hidden=!(!v||(sec&&!sec.hidden));
   });
   let empty=$('#glossary-empty');
-  if(!empty){empty=document.createElement('p');empty.id='glossary-empty';empty.className='muted';empty.hidden=true;empty.textContent='没有匹配的词条';$('.gidx')?.after(empty)}
+  if(!empty){empty=document.createElement('p');empty.id='glossary-empty';empty.className='muted';empty.hidden=true;empty.className='empty-state';empty.innerHTML='<p class="t">没有匹配的词条</p><p class="d">换个说法，或从上方字母索引挑一个。</p>';$('.gidx')?.after(empty)}
   empty.hidden=!(v&&shown===0);
  });
 }
