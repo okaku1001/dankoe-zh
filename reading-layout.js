@@ -243,12 +243,11 @@
     }
   }
 
-  /* 目录形态：窄屏一律用底部抽屉；独立长文在桌面也用顶部细条，
-     把正文从「左目录 + 中正文」里解放出来，左右页边距对称。 */
+  /* 目录形态：窄屏用底部抽屉；宽屏沿用左侧粘滞目录（见 DESIGN.md）。
+     essay-mode 只改变正文版式，不再把宽屏目录收成顶栏按钮。 */
   const syncTocSheet = () => {
     const narrow = window.matchMedia('(max-width:1100px)').matches;
-    document.body.classList.toggle('toc-sheet',
-      narrow || document.body.classList.contains('essay-mode'));
+    document.body.classList.toggle('toc-sheet', narrow);
   };
   syncTocSheet();
   addEventListener('resize', syncTocSheet, { passive: true });

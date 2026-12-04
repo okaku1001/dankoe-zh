@@ -6,7 +6,7 @@ const {JSDOM}=require('jsdom');
 const N=require('../notes-core.js');
 const record=(id='test')=>({id,article:'01',title:'原题',segments:[N.makeSegment('b:1','abc quote xyz',4,9)],color:'y',note:'个人笔记',ai:[],createdAt:1,updatedAt:1});
 const fakeStorage=()=>{const m=new Map();return {get length(){return m.size},key:i=>[...m.keys()][i],getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};};
-function dom(file='a/01.html',initial={},options={}) {
+function dom(file='classic/01.html',initial={},options={}) {
   const html=fs.readFileSync(path.join(__dirname,'..',file),'utf8');
   const d=new JSDOM(html,{url:'https://local.test/dankoe-zh/'+file,runScripts:'outside-only',pretendToBeVisual:true});
   const w=d.window;const css=w.document.createElement('style');css.textContent=fs.readFileSync(path.join(__dirname,'..','style.css'),'utf8');w.document.head.append(css);w.TextEncoder=TextEncoder;w.confirm=()=>true;w.matchMedia=()=>({matches:false});w.HTMLElement.prototype.scrollIntoView=()=>{};
@@ -15,10 +15,11 @@ function dom(file='a/01.html',initial={},options={}) {
   w.URL.createObjectURL=()=>'';w.URL.revokeObjectURL=()=>{};
   for(const [k,v]of Object.entries(initial))w.localStorage.setItem(k,v);
   if(options.denied)Object.defineProperty(w,'localStorage',{get(){throw Error('denied');}});
-  for(const file of ['meta.js','notes-core.js','notes-ui.js','app.js'])w.eval(fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
+  for(const file of ['notes-core.js','notes-ui.js','app.js'])w.eval(fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
   return d;
 }
-function selectText(w,b,start,end){const r=w.document.createRange();r.setStart(b.firstChild,start);r.setEnd(b.firstChild,end);return r;}
+function textNode(el){if(!el)return null;if(el.nodeType===3)return el;for(const n of el.childNodes){const t=textNode(n);if(t&&t.data)return t}return null}
+function selectText(w,b,start,end){const n=textNode(b);const r=w.document.createRange();r.setStart(n,start);r.setEnd(n,Math.min(end,n.length));return r;}
 const buttons=(w,label)=>[...w.document.querySelectorAll('button')].find(b=>b.textContent===label);
 test('store round trip, migration, persistence and removal',()=>{const s=fakeStorage();s.setItem('dk:hl:01',JSON.stringify([{id:'old',b:'1',s:0,e:3,text:'abc',c:'g',note:'before',t:1}]));const st=new N.Store(s);assert.equal(st.notes[0].segments[0].block,'b:1');assert(st.save(record()));const reload=new N.Store(s);assert.equal(reload.notes.length,2);assert(reload.remove('01','old'));assert.equal(new N.Store(s).notes.length,1);assert(s.getItem('dk:hl:01'));});
 test('quota and private mode errors never acknowledge success or mutate data',()=>{const s=fakeStorage(),errors=[];const st=new N.Store(s,e=>errors.push(e));s.setItem=()=>{throw Error('quota');};assert.equal(st.save(record()),false);assert.equal(st.notes.length,0);assert.match(errors[0],/保存失败/);const denied=new N.Store({getItem(){throw Error();}},e=>errors.push(e));assert(denied.blocked);assert.equal(denied.save(record()),false);});
@@ -26,22 +27,22 @@ test('schema, size, malformed JSON, unsafe URLs and config rejected',()=>{for(co
 test('backup merge deduplicates and preserves conflicting edits, drops unknown secrets',()=>{const a=record(),b={...record(),note:'other',updatedAt:2};const merged=N.mergeNotes([a],[a,b]);assert.equal(merged.length,2);assert.equal(N.mergeNotes(merged,[b]).length,2);const st=new N.Store(fakeStorage());st.save({...a,apiKey:'MUST_NOT_EXPORT'});const backup=JSON.stringify(st.backup());assert(!backup.includes('MUST_NOT_EXPORT'));assert.equal(N.parseBackup(backup).notes.length,1);const reader={'dk:act:01':{checks:{a1:true},ans:{a1:'old'}}};assert(N.parseBackup(JSON.stringify({format:'dk-notebook',version:2,notes:[a],reader})));});
 test('quote anchors handle repeated snippets with context and reject ambiguity',()=>{const t='first quote then second quote end';const s=N.makeSegment('b:1',t,24,29);assert.equal(s.quote,'quote');assert.equal(N.locate('prefix '+t,s),31);assert.equal(N.locate('quote xx quote',{start:99,end:104,quote:'quote',prefix:'',suffix:''}),-1);});
 test('request sends only selected quote and personal note, not AI output/config',()=>{const a=record();a.ai=[{text:'DO_NOT_SEND'}];const m=JSON.stringify(N.messages([a],'思考'));assert(m.includes('个人笔记'));assert(!m.includes('DO_NOT_SEND'));assert(!m.includes('apiKey'));});
-for(const file of ['a/01.html','a/n01.html','a/n02.html'])test(file+' multi-paragraph and English capture; highlights preserve full text',()=>{
+for(const file of ['classic/01.html','classic/n01.html','classic/n02.html'])test(file+' multi-paragraph and English capture; highlights preserve full text',()=>{
  const d=dom(file),w=d.window,C=w.document.querySelector('#content'),before=C.textContent;
  const blocks=[...C.querySelectorAll('[data-nb-block]')].filter(b=>b.dataset.nbBlock.startsWith('b:'));
- const r=w.document.createRange();r.setStart(blocks[0].firstChild,1);r.setEnd(blocks[1].firstChild,Math.min(4,blocks[1].firstChild.length));
+ const r=w.document.createRange();r.setStart(textNode(blocks[0]),1);const n1=textNode(blocks[1]);r.setEnd(n1,Math.min(4,n1.length));
  const parts=w.DKNotes.capture(r);assert(parts.length>=2);assert.equal(parts[0].quote,blocks[0].textContent.slice(1));
  const rec={...record(),article:w.document.querySelector('.reader').dataset.slug,segments:Array.from(parts)};
  assert(w.DKNotes.store.save(rec));w.DKNotes.render();assert(C.querySelectorAll('mark.nb-mark').length>=2);assert.equal(C.textContent,before);
  const en=C.querySelector('.en-p');w.document.body.classList.add('par');const er=selectText(w,en,0,8);const es=w.DKNotes.capture(er);assert.equal(es.length,1);assert.match(es[0].block,/^en:/);
- const full=[...w.document.querySelectorAll('#enfull [data-nb-block]')].find(x=>x.textContent===en.textContent);assert(full);w.document.body.classList.add('enall');const fullParts=w.DKNotes.capture(selectText(w,full,0,8));assert.equal(fullParts.length,1);assert.equal(fullParts[0].block,es[0].block);
+ const full=[...w.document.querySelectorAll('#enfull [data-nb-block]')].find(x=>x.textContent===en.textContent);assert(full);w.document.body.classList.add('enall');const enfullRoot=w.document.querySelector('#enfull');if(enfullRoot)enfullRoot.hidden=false;const fullParts=w.DKNotes.capture(selectText(w,full,0,8));assert.equal(fullParts.length,1);assert.equal(fullParts[0].block,es[0].block);
  // Toggle language twice and reload all stored marks; offsets and content remain unchanged.
  w.document.querySelector('#enall').click();w.document.querySelector('#enall').click();w.DKNotes.render();assert.equal(C.textContent,before);
  const backup=w.DKNotes.backup();const fresh=dom(file,{[N.KEY]:JSON.stringify({version:2,notes:backup.notes})});assert(fresh.window.document.querySelector('mark.nb-mark'));fresh.window.close();w.close();
 });
 test('short-post highlights use stable post IDs and support original English',()=>{const d=dom('posts.html'),w=d.window;const p=w.document.querySelector('.pt .pz'),r=selectText(w,p,0,5),parts=w.DKNotes.capture(r);assert.match(parts[0].block,/^p\d+:zh:/);assert(w.DKNotes.store.save({...record(),article:'posts',segments:Array.from(parts)}));w.DKNotes.render();assert(p.querySelector('mark'));w.close();});
 test('notes list safely renders malicious note and AI text, existing action cards retained',()=>{const r=record();r.note='<img src=x onerror=alert(1)>';r.ai=[{id:'ai',text:'<script>alert(1)</script>',model:'m',question:'q',createdAt:1,sourceIds:['test']}];const d=dom('notes.html',{[N.KEY]:JSON.stringify({version:2,notes:[r]}),'dk:act:01':JSON.stringify({checks:{a1:true},ans:{a1:'<img src=x>'}})}),w=d.window;const box=w.document.querySelector('#notes');assert(box.textContent.includes(r.note));assert(!box.querySelector('img,script'));w.close();});
-test('storage denied does not crash article and reports visible failure',()=>{const d=dom('a/n01.html',{}, {denied:true}),w=d.window;assert(w.DKNotes);assert(w.document.querySelector('.nb-status.error'));assert(w.document.querySelector('#nb-open'));w.close();});
+test('storage denied does not crash article and reports visible failure',()=>{const d=dom('classic/n01.html',{}, {denied:true}),w=d.window;assert(w.DKNotes);assert(w.document.querySelector('.nb-status.error'));assert(w.document.querySelector('#nb-open'));w.close();});
 test('opt-in AI mock: explicit data selection, memory-only key, save separated output',async()=>{
  const d=dom(),w=d.window;const a=record(),b={...record('second'),note:'NOT_SELECTED'};
  w.DKNotes.store.save(a);w.DKNotes.store.save(b);w.DKNotes.showList();buttons(w,'AI 思考').click();

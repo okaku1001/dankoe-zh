@@ -1547,7 +1547,7 @@
   function injectTocChrome() {
     const chrome = $("#chrome");
     if (!chrome || $("#toc-btn")) return;
-    const classic = Array.from(chrome.querySelectorAll("a")).find((a) => a.textContent.trim() === "原版");
+    const classic = Array.from(chrome.querySelectorAll("a")).find((a) => /classic\//.test(a.getAttribute("href") || "") || a.textContent.includes("原版"));
     const btn = document.createElement("button");
     btn.type = "button";
     btn.id = "toc-btn";

@@ -28,6 +28,24 @@ if(PG==='home'){paintStatus();const q=$('#q');
  const cards=$$('.card[data-slug]');const n=cards.filter(c=>status(c.dataset.slug)==='done').length;$('#homeprog')&&($('#homeprog').textContent=`已读 ${n} / ${cards.length}`);
  const last=J('dk:last',null);const slug=typeof last==='string'?last:(last&&last.slug);
  if(slug){const b=$('#resume');if(b){const rec=J('dk:read:'+slug,{});const toClassic=rec.mode==='classic'||(!rec.hash&&rec.pos>300&&rec.mode!=='slide');b.hidden=false;b.href=(toClassic?'classic/':'a/')+slug+'.html#resume';b.textContent='继续上次阅读 →'}}}
+// ---------- glossary ----------
+if(PG==='glossary'){
+ const q=$('#gq');
+ q&&(q.oninput=()=>{
+  const v=q.value.trim().toLowerCase();
+  const terms=$$('.gent');
+  let shown=0;
+  terms.forEach(s=>{const ok=!v||(s.textContent||'').toLowerCase().includes(v);s.hidden=!ok;if(ok)shown++});
+  $$('.gidx a').forEach(a=>{
+   const id=(a.getAttribute('href')||'').replace(/^#/,'');
+   const sec=id?document.getElementById(id):null;
+   a.hidden=!(!v||(sec&&!sec.hidden));
+  });
+  let empty=$('#glossary-empty');
+  if(!empty){empty=document.createElement('p');empty.id='glossary-empty';empty.className='muted';empty.hidden=true;empty.textContent='没有匹配的词条';$('.gidx')?.after(empty)}
+  empty.hidden=!(v&&shown===0);
+ });
+}
 // ---------- article ----------
 if(PG==='article'){const main=$('.reader'),slug=main.dataset.slug,C=$('#content');put('dk:last',JSON.stringify(slug));
  const toc=$('.toc'),rk='dk:read:'+slug;

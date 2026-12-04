@@ -75,3 +75,18 @@ test('brief classic visit does not steal resume from a saved slide position',()=
   assert.equal(b.getAttribute('href'),'a/01.html#resume');
   d.window.close();
 });
+
+test('start paths appear before the full catalogue',()=>{
+  const d=load('index.html');
+  const html=d.window.document.body.innerHTML;
+  const paths=html.indexOf('id="paths"')>=0?html.indexOf('id="paths"'):html.indexOf("id='paths'");
+  const naval=html.indexOf('id="naval"');
+  // query the live DOM instead
+  const pathsEl=d.window.document.getElementById('paths');
+  const navalEl=d.window.document.getElementById('naval');
+  assert(pathsEl && navalEl);
+  assert.equal(pathsEl.compareDocumentPosition(navalEl) & d.window.Node.DOCUMENT_POSITION_FOLLOWING, d.window.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.match(pathsEl.querySelector('h2').textContent,/从这里读起/);
+  assert(pathsEl.querySelector('.more-paths'));
+  d.window.close();
+});
