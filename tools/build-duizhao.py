@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "duizhao" / "pairs.json"
 HUB_DATA = ROOT / "duizhao" / "huberman-pairs.json"
 CATALOG = ROOT / "huberman" / "catalog.json"
-SITE = "纳瓦尔、Dan Koe 与 Huberman"
+SITE = "纳瓦尔与 Dan Koe"
 OUT_DIR = ROOT / "duizhao"
 CSS_V = "duizhao-20261127-h"
 APP_V = "zoom-20261123"
@@ -78,11 +78,10 @@ def nav(root: str) -> str:
     i = f"{root}index.html"
     return (
         f'<header class="top"><a class="brand" href="{i}">'
-        f'<span class="bn">纳瓦尔、Dan Koe 与 </span><b>Huberman</b></a>'
+        f'<span class="bn">纳瓦尔与 </span><b>Dan Koe</b></a>'
         f'<nav class="tnav">'
         f'<a href="{root}all.html#naval">纳瓦尔</a>'
         f'<a href="{root}all.html#dankoe">Dan Koe</a>'
-        f'<a href="{root}all.html#huberman">Huberman</a>'
         f'<a href="{root}duizhao/index.html" aria-current="page">对照</a>'
         f'<a href="{root}glossary.html">概念词典</a>'
         f'<a href="{root}notes.html">我的笔记</a>'
@@ -206,6 +205,7 @@ def index_page(data: dict, hub: dict | None = None) -> str:
 <h2 id="hub-h">{esc(hmeta["section_title"])}</h2>
 <p>{esc(hmeta["section_dek"])}</p>
 <p class="dz-hub-copy">Huberman Lab 相关内容版权归 Scicomm Media LLC 所有。本站未获授权，只提供官网目录和链接。</p>
+<p class="dz-hub-catalog"><a href="../huberman/index.html">查看完整官方目录 →</a></p>
 <ol class="dz-list">
 {index_list(hub["pairs"], 1)}
 </ol>

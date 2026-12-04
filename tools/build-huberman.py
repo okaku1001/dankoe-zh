@@ -18,7 +18,7 @@ DZ_V = "duizhao-20261127-h"
 HB_V = "huberman-20261128-featured"
 APP_V = "zoom-20261123"
 NOTES_V = "2"
-SITE = "纳瓦尔、Dan Koe 与 Huberman"
+SITE = "纳瓦尔与 Dan Koe"
 
 
 def format_census(raw: str) -> str:
@@ -57,11 +57,10 @@ def nav(root: str, current: str = "") -> str:
     cur = ' aria-current="page"'
     return (
         f'<header class="top"><a class="brand" href="{i}">'
-        f'<span class="bn">纳瓦尔、Dan Koe 与 </span><b>Huberman</b></a>'
+        f'<span class="bn">纳瓦尔与 </span><b>Dan Koe</b></a>'
         f'<nav class="tnav">'
         f'<a href="{root}all.html#naval">纳瓦尔</a>'
         f'<a href="{root}all.html#dankoe">Dan Koe</a>'
-        f'<a href="{root}all.html#huberman">Huberman</a>'
         f'<a href="{root}duizhao/index.html">对照</a>'
         f'<a href="{root}glossary.html">概念词典</a>'
         f'<a href="{root}notes.html">我的笔记</a>'

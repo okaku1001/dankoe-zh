@@ -103,22 +103,31 @@ test('homepage starts reading and does not spread the full catalogue',()=>{
   const lead=(doc.querySelector('.hero .lead')||{}).textContent||'';
   assert.match(lead,/原文/);
   assert.match(lead,/译文/);
-  assert.match(lead,/Huberman/);
+  assert.doesNotMatch(lead,/Huberman/);
   assert.equal(lead.split('。').filter(Boolean).length,1);
+  const brand=doc.querySelector('.brand');
+  assert.match(brand.textContent,/^\s*纳瓦尔与\s*Dan Koe\s*$/);
+  assert.equal(doc.title,'纳瓦尔与 Dan Koe');
   const nav=doc.querySelector('.tnav');
   assert.equal(nav.querySelector('a[href="all.html#naval"]').textContent,'纳瓦尔');
   assert.equal(nav.querySelector('a[href="all.html#dankoe"]').textContent,'Dan Koe');
-  assert.equal(nav.querySelector('a[href="all.html#huberman"]').textContent,'Huberman');
+  assert.equal(nav.querySelector('a[href="all.html#huberman"]'),null);
   assert(nav.querySelector('a[href="duizhao/index.html"]'));
+  assert(nav.querySelector('a[href="glossary.html"]'));
+  assert(nav.querySelector('a[href="notes.html"]'));
+  const pathTitles=[...doc.querySelectorAll('#paths .path > h3')].map(h=>h.textContent);
+  assert.ok(pathTitles.includes('入门'));
+  assert.ok(pathTitles.includes('被打醒，然后上路'));
+  assert.ok(!pathTitles.includes('把 Huberman 放进来'));
   d.window.close();
 });
 
-test('catalogue page keeps every Naval and Dan Koe entry plus Huberman anchor',()=>{
+test('catalogue page keeps every Naval and Dan Koe entry',()=>{
   const d=load('all.html');
   const doc=d.window.document;
   assert(doc.getElementById('naval'));
   assert(doc.getElementById('dankoe'));
-  assert(doc.getElementById('huberman'));
+  assert.equal(doc.getElementById('huberman'),null);
   const hrefs=[...doc.querySelectorAll('#naval .card, #dankoe .card')].map(a=>a.getAttribute('href'));
   assert.equal(hrefs.filter(h=>/^a\/n\d+\.html$/.test(h)).length,12);
   assert.equal(hrefs.filter(h=>/^a\/\d+\.html$/.test(h)).length,24);
@@ -174,7 +183,7 @@ test('catalogue page points back to the start path and jumps to authors',()=>{
   assert(jump);
   assert(jump.querySelector('a[href="#naval"]'));
   assert(jump.querySelector('a[href="#dankoe"]'));
-  assert(jump.querySelector('a[href="#huberman"]'));
+  assert.equal(jump.querySelector('a[href="#huberman"]'),null);
   const lead=d.window.document.querySelector('#all-index .path-lead a');
   assert.equal(lead.getAttribute('href'),'index.html#paths');
   d.window.close();
