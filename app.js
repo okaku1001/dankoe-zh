@@ -13,7 +13,7 @@ function paintStatus(){$$('.st[data-slug]').forEach(e=>{const s=status(e.dataset
 function importFile(inp,after){window.DKNotes?.importInput(inp,after)}
 const HN={y:'黄',g:'绿',b:'蓝',p:'粉'};
 // ---------- home ----------
-if(PG==='home'){paintStatus();const q=$('#q');
+if(PG==='home'||PG==='all'){paintStatus();const q=$('#q');
  const filterCards=()=>{
   if(!q)return;
   const v=q.value.trim().toLowerCase();
@@ -25,7 +25,8 @@ if(PG==='home'){paintStatus();const q=$('#q');
   empty.hidden=!(v&&shown===0);
  };
  q&&(q.oninput=filterCards);
- const cards=$$('.card[data-slug]');const n=cards.filter(c=>status(c.dataset.slug)==='done').length;$('#homeprog')&&($('#homeprog').textContent=`已读 ${n} / ${cards.length}`);
+ const cards=$$('.card[data-slug]');
+ if($('#homeprog')&&cards.length){const n=cards.filter(c=>status(c.dataset.slug)==='done').length;$('#homeprog').textContent=`已读 ${n} / ${cards.length}`}
  const last=J('dk:last',null);const slug=typeof last==='string'?last:(last&&last.slug);
  if(slug){const b=$('#resume');if(b){const rec=J('dk:read:'+slug,{});const toClassic=rec.mode==='classic'||(!rec.hash&&rec.pos>300&&rec.mode!=='slide');b.hidden=false;b.href=(toClassic?'classic/':'a/')+slug+'.html#resume';b.textContent='继续上次阅读 →'}}}
 // ---------- glossary ----------

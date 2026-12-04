@@ -376,6 +376,7 @@ mark.hl[data-note]{border-bottom:2px solid var(--acc)}
 @media(max-width:1100px){
   .layout{display:block;padding:0 22px 40px}
   .reader{max-width:var(--measure);margin:auto;padding:32px 0 56px}
+  .toc{justify-self:auto} /* 单栏时不要把目录推到右边；窄屏由 toc-sheet 接管 */
 }
 @media(max-width:640px){
   .top{padding:10px 16px}
@@ -781,8 +782,12 @@ body.essay-mode{
   --essay-measure:648px;   /* ≈34 汉字/行 @18.5px */
   --indent:2em;            /* 首行缩进两字，中文书籍标准 */
 }
-body.essay-mode .layout{display:block;padding:0 28px 48px}
-body.essay-mode .reader{max-width:var(--essay-measure);margin:0 auto;padding:38px 0 84px}
+/* 只改正文版式，不拆掉三栏网格。display:block 会让 .toc 的 justify-self:end
+   把「本篇目录」推到右缘，看起来像在正文右侧。宽屏目录必须留在左栏。 */
+body.essay-mode .layout{
+  grid-template-columns:minmax(0,1fr) minmax(0,var(--essay-measure)) minmax(0,1fr);
+}
+body.essay-mode .reader{max-width:var(--essay-measure);padding:38px 0 84px}
 body.essay-mode .title-block{padding-bottom:30px;margin-bottom:16px;border-bottom:1px solid var(--line)}
 body.essay-mode .reader h1{font-size:clamp(30px,4.4vw,42px);line-height:1.32;letter-spacing:.01em}
 

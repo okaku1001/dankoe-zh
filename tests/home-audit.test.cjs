@@ -49,9 +49,10 @@ test('homepage resume returns to typographic layout after a classic session',()=
   d.window.close();
 });
 
-test('homepage title search only filters Dan Koe cards',()=>{
-  const d=load('index.html');
+test('catalogue title search only filters Dan Koe cards',()=>{
+  const d=load('all.html');
   const w=d.window,q=w.document.querySelector('#q');
+  assert(q,'search lives on the catalogue page');
   q.value='能动性';
   q.dispatchEvent(new w.Event('input',{bubbles:true}));
   const vis=sel=>[...w.document.querySelectorAll(sel)].filter(el=>el.style.display!=='none').length;
@@ -76,17 +77,47 @@ test('brief classic visit does not steal resume from a saved slide position',()=
   d.window.close();
 });
 
-test('start paths appear before the full catalogue',()=>{
+test('homepage starts reading and does not spread the full catalogue',()=>{
   const d=load('index.html');
-  const html=d.window.document.body.innerHTML;
-  const paths=html.indexOf('id="paths"')>=0?html.indexOf('id="paths"'):html.indexOf("id='paths'");
-  const naval=html.indexOf('id="naval"');
-  // query the live DOM instead
-  const pathsEl=d.window.document.getElementById('paths');
-  const navalEl=d.window.document.getElementById('naval');
-  assert(pathsEl && navalEl);
-  assert.equal(pathsEl.compareDocumentPosition(navalEl) & d.window.Node.DOCUMENT_POSITION_FOLLOWING, d.window.Node.DOCUMENT_POSITION_FOLLOWING);
+  const doc=d.window.document;
+  const pathsEl=doc.getElementById('paths');
+  assert(pathsEl);
   assert.match(pathsEl.querySelector('h2').textContent,/从这里读起/);
   assert(pathsEl.querySelector('.more-paths'));
+  assert.equal(doc.getElementById('naval'),null);
+  assert.equal(doc.getElementById('dankoe'),null);
+  assert.equal(doc.getElementById('huberman'),null);
+  assert.equal(doc.getElementById('duizhao'),null);
+  assert.equal(doc.querySelectorAll('.card[data-slug]').length,0);
+  const allBtn=[...doc.querySelectorAll('.hero a.btn')].find(a=>a.textContent.includes('全部篇目'));
+  assert(allBtn);
+  assert.equal(allBtn.getAttribute('href'),'all.html');
+  assert.equal(doc.querySelector('.hero .reading-hint'),null);
+  const lead=(doc.querySelector('.hero .lead')||{}).textContent||'';
+  assert.match(lead,/原文/);
+  assert.match(lead,/译文/);
+  assert.match(lead,/Huberman/);
+  assert.equal(lead.split('。').filter(Boolean).length,1);
+  const nav=doc.querySelector('.tnav');
+  assert.equal(nav.querySelector('a[href="all.html#naval"]').textContent,'纳瓦尔');
+  assert.equal(nav.querySelector('a[href="all.html#dankoe"]').textContent,'Dan Koe');
+  assert.equal(nav.querySelector('a[href="all.html#huberman"]').textContent,'Huberman');
+  assert(nav.querySelector('a[href="duizhao/index.html"]'));
+  d.window.close();
+});
+
+test('catalogue page keeps every Naval and Dan Koe entry plus Huberman anchor',()=>{
+  const d=load('all.html');
+  const doc=d.window.document;
+  assert(doc.getElementById('naval'));
+  assert(doc.getElementById('dankoe'));
+  assert(doc.getElementById('huberman'));
+  const hrefs=[...doc.querySelectorAll('#naval .card, #dankoe .card')].map(a=>a.getAttribute('href'));
+  assert.equal(hrefs.filter(h=>/^a\/n\d+\.html$/.test(h)).length,12);
+  assert.equal(hrefs.filter(h=>/^a\/\d+\.html$/.test(h)).length,24);
+  assert(hrefs.includes('naval-posts.html'));
+  assert(hrefs.includes('naval-posts-2025.html'));
+  assert(hrefs.includes('posts.html'));
+  assert(doc.querySelector('#q'));
   d.window.close();
 });
