@@ -74,6 +74,7 @@ a:hover{color:color-mix(in srgb,var(--acc) 82%,var(--fg))}
   font-size:17.5px;line-height:1.85;max-width:34em;margin:0;
   color:var(--mu);font-family:var(--serif);
 }
+.lead .nw{white-space:nowrap}
 .hero .btn{margin-top:28px;margin-right:10px}
 .btn{
   display:inline-block;background:var(--acc);color:#fff;
