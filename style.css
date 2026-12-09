@@ -1041,3 +1041,6 @@ html[data-theme="dark"] .classic-banner{background:#2a241f;color:#e2d3bf}
 }
 .study-embed-bar button:hover{border-color:var(--acc);color:var(--acc)}
 body.study-embed .toc-bar{top:42px}
+
+/* 中文词不要在中间拆开 */
+.nw,.path-lead .nw,.muted .nw{white-space:nowrap}

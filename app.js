@@ -5,17 +5,17 @@
   const params=new URLSearchParams(location.search);
   const study=params.get('study');
   if(!study||document.body.dataset.page!=='article')return;
-  document.body.classList.add('study-embed');
   if(study==='par'||study==='1'){document.body.classList.add('par');try{localStorage.setItem('dk:par','1')}catch(e){}}
-  const bar=document.createElement('div');
-  bar.className='study-embed-bar';
-  bar.innerHTML='<span>翻页里的对照与划线 · 与原版共用本机笔记</span><button type="button" id="study-embed-close">关闭，回翻页</button>';
-  document.body.prepend(bar);
-  const close=()=>{try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'dk-study-close'},'*');else history.back()}catch(e){history.back()}};
-  bar.querySelector('#study-embed-close').onclick=close;
-  // hide site chrome noise in embed
+  let embedded=false;
+  try{embedded=window.parent&&window.parent!==window}catch(e){embedded=false}
+  if(!embedded)return; /* 直接打开 ?study= 时保留原版页自己的返回翻页入口 */
+  document.body.classList.add('study-embed');
   const top=document.querySelector('header.top'); if(top) top.style.display='none';
   const banner=document.querySelector('.classic-banner'); if(banner) banner.style.display='none';
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return;
+    try{window.parent.postMessage({type:'dk-study-close'},'*')}catch(err){}
+  });
 })();
 
 const R=document.body.dataset.root||'',PG=document.body.dataset.page;
