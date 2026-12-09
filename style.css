@@ -1044,3 +1044,7 @@ body.study-embed .toc-bar{top:42px}
 
 /* 中文词不要在中间拆开 */
 .nw,.path-lead .nw,.muted .nw{white-space:nowrap}
+
+@media (max-width: 700px){
+  .foot .foot-line{display:block}
+}
