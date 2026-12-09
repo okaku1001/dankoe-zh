@@ -25,7 +25,7 @@
   };
 
   function emptyTopic() {
-    return '<p class="review-empty">这一题还没有划线或回答。去<a href="index.html#paths">从这里读起</a>读一条路，或打开一篇，点翻页顶栏的「划线」。</p>';
+    return '<p class="review-empty">这一题还没有划线或回答。从「<a href="index.html#paths">从这里读起</a>」读一条路，或打开一篇，点翻页顶栏的「划线」。</p>';
   }
 
   let any = false;
@@ -80,6 +80,6 @@
     root.append(sec);
   }
   if (!any) {
-    root.innerHTML = `<div class="empty-state"><p class="t">还没有可复习的内容</p><p class="d">去<a href="index.html#paths">从这里读起</a>选一条路，读完做练习，或打开一篇，点翻页顶栏的「划线」。</p></div>`;
+    root.innerHTML = `<div class="empty-state"><p class="t">还没有可复习的内容</p><p class="d">从「<a href="index.html#paths">从这里读起</a>」选一条路，读完做练习，或打开一篇，点翻页顶栏的「划线」。</p></div>`;
   }
 })();
