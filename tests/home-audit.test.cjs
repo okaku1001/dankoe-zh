@@ -115,8 +115,13 @@ test('homepage starts reading and does not spread the full catalogue',()=>{
   assert(nav.querySelector('a[href="duizhao/index.html"]'));
   assert(nav.querySelector('a[href="glossary.html"]'));
   assert(nav.querySelector('a[href="notes.html"]'));
+  assert(nav.querySelector('a[href="review.html"]'));
   const pathTitles=[...doc.querySelectorAll('#paths .path > h3')].map(h=>h.textContent);
-  assert.ok(pathTitles.includes('入门'));
+  assert.ok(pathTitles.includes('能动性'));
+  assert.ok(pathTitles.includes('一天怎么过'));
+  assert.ok(pathTitles.includes('身份'));
+  assert.ok(pathTitles.includes('判断力'));
+  assert.ok(pathTitles.includes('专注与习惯'));
   assert.ok(pathTitles.includes('被打醒，然后上路'));
   assert.ok(!pathTitles.includes('把 Huberman 放进来'));
   d.window.close();
@@ -167,13 +172,13 @@ test('homepage resume names the last article',()=>{
 test('start paths show a quiet done count',()=>{
   const d=loadWithPaths('index.html',{
     'dk:read:01':JSON.stringify({done:true,t:1}),
-    'dk:read:03':JSON.stringify({done:true,t:1})
+    'dk:read:n01':JSON.stringify({done:true,t:1})
   });
-  const intro=[...d.window.document.querySelectorAll('.path')].find(p=>/入门/.test(p.querySelector('h3').textContent));
-  assert(intro);
-  const prog=intro.querySelector('.path-prog');
+  const agency=[...d.window.document.querySelectorAll('.path')].find(p=>/能动性/.test(p.querySelector('h3').textContent));
+  assert(agency);
+  const prog=agency.querySelector('.path-prog');
   assert(prog);
-  assert.equal(prog.textContent,'2 / 4');
+  assert.equal(prog.textContent,'2 / 3');
   d.window.close();
 });
 
@@ -193,12 +198,12 @@ test('classic intro essay offers the next essay on the start path, not the chron
   const d=loadWithPaths('classic/01.html');
   const crumb=d.window.document.querySelector('.path-crumb');
   assert(crumb);
-  assert.match(crumb.textContent,/入门/);
-  assert.match(crumb.textContent,/1\s*\/\s*4/);
+  assert.match(crumb.textContent,/能动性/);
+  assert.match(crumb.textContent,/1\s*\/\s*3/);
   const next=d.window.document.querySelector('.path-continue a');
   assert(next);
-  assert.equal(next.getAttribute('href'),'03.html');
-  assert.match(next.textContent,/如何用一天时间/);
+  assert.equal(next.getAttribute('href'),'n01.html');
+  assert.match(next.textContent,/心智的摩托车/);
   const chrono=d.window.document.querySelector('.pn a.r');
   assert(chrono);
   assert.equal(chrono.getAttribute('href'),'02.html');

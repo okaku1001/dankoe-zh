@@ -1,11 +1,30 @@
 (()=>{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+// ---------- classic study embed (opened from flip reader) ----------
+(function(){
+  const params=new URLSearchParams(location.search);
+  const study=params.get('study');
+  if(!study||document.body.dataset.page!=='article')return;
+  document.body.classList.add('study-embed');
+  if(study==='par'||study==='1'){document.body.classList.add('par');try{localStorage.setItem('dk:par','1')}catch(e){}}
+  const bar=document.createElement('div');
+  bar.className='study-embed-bar';
+  bar.innerHTML='<span>翻页里的对照与划线 · 与原版共用本机笔记</span><button type="button" id="study-embed-close">关闭，回翻页</button>';
+  document.body.prepend(bar);
+  const close=()=>{try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'dk-study-close'},'*');else history.back()}catch(e){history.back()}};
+  bar.querySelector('#study-embed-close').onclick=close;
+  // hide site chrome noise in embed
+  const top=document.querySelector('header.top'); if(top) top.style.display='none';
+  const banner=document.querySelector('.classic-banner'); if(banner) banner.style.display='none';
+})();
+
 const R=document.body.dataset.root||'',PG=document.body.dataset.page;
 const storageError=()=>{let e=document.getElementById('reader-storage-error');if(!e){e=document.createElement('p');e.id='reader-storage-error';e.className='nb-status error';e.setAttribute('role','alert');document.body.append(e)}e.textContent='浏览器存储失败，这次修改未保存。请先备份，检查空间或隐私模式。'};
 const get=k=>{try{return localStorage.getItem(k)}catch{storageError();return null}},put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{storageError();return false}};
 const J=(k,d)=>{try{return JSON.parse(get(k))??d}catch(e){storageError();return d}},W=(k,v)=>put(k,JSON.stringify(v));
 const dl=(name,txt,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()};
 const flash=(el,t)=>{if(el){el.textContent=t;setTimeout(()=>el.textContent='',2000)}};
-$('#theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;put('dk:theme',t)};
+const _themeBtn=$('#theme');if(_themeBtn)_themeBtn.onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;put('dk:theme',t)};
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register(R+'sw.js',{scope:R||'./',updateViaCache:'none'}).catch(()=>{});
 const pr=$('#progress');addEventListener('scroll',()=>{const h=document.documentElement;pr.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100)+'%'},{passive:true});
 function status(s){const r=J('dk:read:'+s,null);if(!r)return null;return r.done?'done':'ing'}
@@ -13,7 +32,7 @@ function paintStatus(){$$('.st[data-slug]').forEach(e=>{const s=status(e.dataset
 function importFile(inp,after){window.DKNotes?.importInput(inp,after)}
 const HN={y:'黄',g:'绿',b:'蓝',p:'粉'};
 // ---------- home ----------
-if(PG==='home'||PG==='all'){paintStatus();const q=$('#q');
+if(PG==='home'||PG==='all'||PG==='path'){paintStatus();const q=$('#q');
  const filterCards=()=>{
   if(!q)return;
   const v=q.value.trim().toLowerCase();
@@ -93,7 +112,11 @@ if(PG==='article'){const main=$('.reader'),slug=main.dataset.slug,C=$('#content'
    box.setAttribute('aria-label','阅读路径');
    const bits=[`<p class="path-continue-k">${DKPaths.esc(pathCtx.path.name)} · ${pathCtx.index+1} / ${pathCtx.total}</p>`];
    if(pathCtx.next) bits.push(`<a href="${DKPaths.esc(pathCtx.next)}.html">下一篇：${DKPaths.esc(DKPaths.title(pathCtx.next))}</a>`);
-   else bits.push('<a href="../index.html#paths">这条路径已经读完，回到「从这里读起」</a>');
+   else {
+    const ph = pathCtx.path.practice ? ('../' + pathCtx.path.practice) : '../index.html#paths';
+    const lab = pathCtx.path.practice ? ('去做「' + DKPaths.esc(pathCtx.path.name) + '」的练习') : '这条路径已经读完，回到「从这里读起」';
+    bits.push('<a href="' + ph + '">' + lab + '</a>');
+   }
    box.innerHTML=bits.join('');
    pn.before(box);
   }
@@ -117,7 +140,10 @@ if(PG==='article'){const main=$('.reader'),slug=main.dataset.slug,C=$('#content'
    if(k)k.textContent=pathCtx.path.name+' · '+pathCtx.total+' / '+pathCtx.total;
    if(!pathCtx.next){
     const a=box.querySelector('a');
-    if(a){a.href='../index.html#paths';a.textContent='回到「从这里读起」'}
+    if(a){
+     if(pathCtx.path.practice){a.href='../'+pathCtx.path.practice;a.textContent='去做「'+pathCtx.path.name+'」的练习'}
+     else{a.href='../index.html#paths';a.textContent='回到「从这里读起」'}
+    }
    }
    if(animate){
     let reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}

@@ -870,3 +870,32 @@ html[data-theme="dark"] #load{background:#1e1914;color:#e2d3bf}
 #stage[data-tone="ink"] #tap-hint,
 #stage[data-tone="dusk"] #tap-hint,
 html[data-theme="dark"] #tap-hint{color:#f0e0cc;background:rgba(20,16,12,.72);border-color:rgba(242,232,220,.14)}
+
+/* Study overlay: bilingual + highlights without leaving flip reader */
+#study.study-overlay{
+  position:fixed;inset:0;z-index:80;display:none;align-items:stretch;justify-content:center;
+  background:rgba(22,19,16,.55);padding:0;
+}
+#study.study-overlay.show{display:flex}
+.study-shell{
+  display:flex;flex-direction:column;width:min(920px,100%);height:100%;
+  background:var(--bg,#f6f1e8);box-shadow:0 0 40px rgba(0,0,0,.25);
+}
+.study-bar{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:1em;
+  padding:.7rem 1rem;border-bottom:1px solid var(--line,#e4dcd0);
+  background:color-mix(in srgb, var(--bg,#f6f1e8) 92%, var(--acc,#a84b2a) 8%);
+  font-family:var(--sans,system-ui,sans-serif);font-size:14px;color:var(--mu,#6f6860);
+}
+.study-bar-title{color:var(--fg,#2a2622);font-weight:600}
+#study-close{
+  border:1px solid var(--line,#e4dcd0);background:var(--card,#fffdf9);color:var(--fg,#2a2622);
+  border-radius:2px;padding:.35em .8em;font:inherit;font-size:13px;cursor:pointer;
+}
+#study-close:hover{border-color:var(--acc,#a84b2a);color:var(--acc,#a84b2a)}
+#study-frame{flex:1 1 auto;width:100%;border:0;background:var(--bg,#f6f1e8)}
+body.study-open{overflow:hidden}
+#chrome button#study-par,#chrome button#study-hl{
+  appearance:none;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:0;
+}
+#chrome button#study-par:hover,#chrome button#study-hl:hover{color:var(--acc,#a84b2a)}

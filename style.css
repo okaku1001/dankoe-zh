@@ -975,3 +975,69 @@ html[data-theme="dark"] .classic-banner{background:#2a241f;color:#e2d3bf}
 .empty-state a{color:var(--acc);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--acc) 30%,transparent)}
 #dankoe-empty.empty-state,#glossary-empty.empty-state{margin-top:1.25rem}
 #homeprog:empty{display:none}
+
+/* —— 成长路径 / 练习 / 复习（2026-12-10） —— */
+.path-practice-link{
+  display:inline-block;margin:.35em 0 .2em;font-size:13.5px;font-family:var(--sans);
+  color:var(--acc);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--acc) 35%,transparent);
+}
+.path-practice-link:hover{color:var(--fg);border-bottom-color:var(--fg)}
+.path-kicker{margin:0 0 .6em;font-size:13.5px;color:var(--mu)}
+.path-kicker a{color:var(--acc);text-decoration:none}
+.path-page .lead{max-width:36rem;color:var(--mu);font-family:var(--serif);line-height:1.8;font-size:1.05em}
+.path-editor{
+  margin:1.4em 0 1.8em;padding:1em 1.15em;max-width:36rem;
+  background:var(--card);border:1px solid var(--line);border-radius:2px;
+}
+.path-editor-label{margin:0 0 .35em;font-size:12px;letter-spacing:.08em;color:var(--mu);text-transform:uppercase;font-family:var(--sans)}
+.path-editor p{margin:0;font-size:14.5px;line-height:1.75;color:var(--fg)}
+.path-read-list{list-style:decimal;padding-left:1.35em;max-width:36rem}
+.path-read-list li{margin:.65em 0;line-height:1.55}
+.path-read-list a{color:var(--fg);text-decoration:none;font-family:var(--serif);font-size:1.05em}
+.path-read-list a:hover{color:var(--acc)}
+.path-read-list small{display:block;color:var(--mu);font-size:12.5px;margin-top:.15em;font-family:var(--sans)}
+.path-ask{margin:2.4em 0 1.5em;max-width:36rem}
+.path-ask-note{color:var(--mu);font-size:14.5px;line-height:1.7;margin:0 0 1.1em}
+.path-ask-note a{color:var(--acc)}
+.path-ask-item{margin:0 0 1.25em;padding:1em 1.05em;background:var(--card);border:1px solid var(--line);border-radius:2px}
+.path-ask-q{margin:0 0 .55em;font-family:var(--serif);font-size:1.02em;line-height:1.7}
+.path-ask-cite{margin:0 0 .7em;font-size:12.5px;color:var(--mu)}
+.path-ask-cite a{color:var(--acc);text-decoration:none}
+.path-ask-item textarea{
+  width:100%;min-height:5.5em;box-sizing:border-box;resize:vertical;
+  font:inherit;font-size:16px;line-height:1.65;padding:.7em .8em;
+  border:1px solid var(--line);border-radius:2px;background:var(--bg);color:var(--fg);
+}
+.path-ask-item textarea:focus{outline:2px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:1px}
+.path-ask-saved{min-height:1.2em;font-size:13px;color:var(--mu);margin:.4em 0 0}
+.path-pager{display:flex;flex-wrap:wrap;gap:1em 1.5em;margin:2em 0 1em;font-size:14.5px}
+.path-pager a{color:var(--acc);text-decoration:none}
+.dz-q.path-ask .path-ask-item{margin-top:1em}
+.review-jump{margin:.2em 0 1.4em;font-size:14.5px}
+.review-jump a{color:var(--acc);text-decoration:none}
+.review-topic{margin:0 0 2.4em;padding-bottom:1.6em;border-bottom:1px solid var(--line);max-width:40rem}
+.review-topic h2{margin:0 0 .4em;font-family:var(--serif)}
+.review-topic h3{margin:1.2em 0 .55em;font-size:1rem;color:var(--mu);font-weight:600}
+.review-links{margin:0 0 .8em;font-size:14px}
+.review-links a{color:var(--acc);text-decoration:none}
+.review-quotes,.review-answers{list-style:none;padding:0;margin:0}
+.review-quotes li,.review-answers li{margin:0 0 1.1em}
+.review-quotes blockquote{
+  margin:0;padding:.75em .9em;background:var(--card);border-left:3px solid color-mix(in srgb,var(--acc) 55%,var(--line));
+  font-family:var(--serif);line-height:1.7;font-size:.98em;
+}
+.review-meta{margin:.35em 0 0;font-size:13px;color:var(--mu)}
+.review-meta a{color:var(--acc);text-decoration:none}
+.review-ans{margin:.25em 0 0;white-space:pre-wrap;line-height:1.7;font-family:var(--serif)}
+.review-empty{color:var(--mu);font-size:14.5px;line-height:1.7}
+.study-embed-bar{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:1em;
+  padding:.65rem 1rem;background:color-mix(in srgb,var(--bg) 92%,var(--acc) 8%);
+  border-bottom:1px solid var(--line);font-size:13.5px;color:var(--mu);font-family:var(--sans);
+}
+.study-embed-bar button{
+  border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:2px;
+  padding:.35em .75em;font:inherit;font-size:13px;cursor:pointer;
+}
+.study-embed-bar button:hover{border-color:var(--acc);color:var(--acc)}
+body.study-embed .toc-bar{top:42px}

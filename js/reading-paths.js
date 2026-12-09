@@ -38,11 +38,24 @@
     n11: "出售真相",
     n12: "AI 工业革命"
   };
+  /* Growth-question paths first; more-theme paths keep mind/create. Duizhao is separate on the home page. */
   const PATHS = [
-    { id: "intro", name: "入门", slugs: ["01", "03", "08", "11"] },
-    { id: "identity", name: "身份与自律", slugs: ["05", "19", "20"] },
-    { id: "mind", name: "思维与学习", slugs: ["04", "07", "09", "15", "16", "17"] },
-    { id: "create", name: "创作与商业", slugs: ["02", "06", "10", "12", "13", "14", "18", "21", "22", "23", "24"] }
+    { id: "agency", name: "能动性", slugs: ["01", "n01", "n04"], practice: "paths/agency.html#practice" },
+    { id: "day", name: "一天怎么过", slugs: ["03"], practice: "paths/day.html#practice" },
+    { id: "identity", name: "身份", slugs: ["08", "11", "19"], practice: "paths/identity.html#practice" },
+    { id: "judgment", name: "判断力", slugs: ["07", "10", "16", "n03"], practice: "paths/judgment.html#practice" },
+    { id: "focus", name: "专注与习惯", slugs: ["05", "20", "24"], practice: "paths/focus.html#practice" },
+    { id: "mind", name: "思维与学习", slugs: ["04", "09", "15", "17"] },
+    { id: "create", name: "创作与商业", slugs: ["02", "06", "12", "13", "14", "18", "21", "22", "23"] }
+  ];
+  const TOPIC_REVIEW = [
+    { id: "agency", name: "能动性", slugs: ["01", "n01", "n04"], actKeys: ["path-agency"], dz: ["gongzuo"] },
+    { id: "day", name: "一天怎么过", slugs: ["03", "n02"], actKeys: ["path-day"], dz: ["xingqier"] },
+    { id: "identity", name: "身份", slugs: ["08", "11", "19"], actKeys: ["path-identity"], dz: ["qingxie", "shenfen"] },
+    { id: "judgment", name: "判断力", slugs: ["07", "10", "16", "n03"], actKeys: ["path-judgment"], dz: ["panduan"] },
+    { id: "focus", name: "专注与习惯", slugs: ["05", "20", "24"], actKeys: ["path-focus"], dz: ["zhuyi", "xiguan", "dongji"] },
+    { id: "create", name: "创作与商业", slugs: ["02", "06", "12", "13", "14", "18", "21", "22", "23"], actKeys: [], dz: [] },
+    { id: "mind", name: "思维与学习", slugs: ["04", "09", "15", "17"], actKeys: [], dz: [] }
   ];
   const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -68,5 +81,10 @@
     if (last && typeof last === "object" && last.title) return last.title;
     return title(lastSlug(last));
   };
-  window.DKPaths = { TITLES, PATHS, esc, title, context, lastSlug, lastTitle };
+  const practiceHref = (path, root) => {
+    if (!path || !path.practice) return null;
+    const r = root || "";
+    return r + path.practice;
+  };
+  window.DKPaths = { TITLES, PATHS, TOPIC_REVIEW, esc, title, context, lastSlug, lastTitle, practiceHref };
 })();

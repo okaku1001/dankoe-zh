@@ -1720,6 +1720,84 @@
     updateScrub();
   }
 
+
+  function injectStudyChrome() {
+    const chrome = $("#chrome");
+    if (!chrome || $("#study-par")) return;
+    const classic = Array.from(chrome.querySelectorAll("a")).find((a) => /classic\//.test(a.getAttribute("href") || "") || (a.textContent || "").includes("原版"));
+    if (!classic) return;
+    classic.textContent = "原版";
+    classic.title = "完整原版排印（听读、行动卡）";
+
+    function makeBtn(id, label, mode) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = id;
+      btn.textContent = label;
+      btn.setAttribute("aria-label", label);
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openStudy(mode);
+      });
+      return btn;
+    }
+    const sep1 = document.createElement("span"); sep1.className = "sep"; sep1.textContent = "·";
+    const sep2 = document.createElement("span"); sep2.className = "sep"; sep2.textContent = "·";
+    const parBtn = makeBtn("study-par", "对照", "par");
+    const hlBtn = makeBtn("study-hl", "划线", "hl");
+    chrome.insertBefore(parBtn, classic);
+    chrome.insertBefore(sep1, classic);
+    chrome.insertBefore(hlBtn, classic);
+    chrome.insertBefore(sep2, classic);
+
+    if (!$("#study")) {
+      const ov = document.createElement("div");
+      ov.id = "study";
+      ov.className = "overlay study-overlay";
+      ov.setAttribute("role", "dialog");
+      ov.setAttribute("aria-modal", "true");
+      ov.setAttribute("aria-label", "对照与划线");
+      ov.innerHTML = '<div class="study-shell"><div class="study-bar"><span class="study-bar-title">对照与划线</span><button type="button" id="study-close">关闭，回翻页</button></div><iframe id="study-frame" title="原版对照与划线"></iframe></div>';
+      document.body.appendChild(ov);
+      ov.addEventListener("click", (e) => { if (e.target === ov) closeStudy(); });
+      $("#study-close").addEventListener("click", (e) => { e.preventDefault(); closeStudy(); });
+      window.addEventListener("message", (e) => {
+        if (e.data && e.data.type === "dk-study-close") closeStudy();
+      });
+    }
+  }
+
+  function studyUrl(mode) {
+    const c = cfg();
+    let url = c.classicUrl || "";
+    if (!url) return "";
+    const u = new URL(url, location.href);
+    u.searchParams.set("study", mode || "par");
+    return u.pathname + u.search + (location.hash.startsWith("#p") ? location.hash : "");
+  }
+
+  function openStudy(mode) {
+    const ov = $("#study");
+    const frame = $("#study-frame");
+    if (!ov || !frame) return;
+    const url = studyUrl(mode);
+    if (!url) return;
+    frame.src = url;
+    ov.classList.add("show");
+    document.body.classList.add("study-open");
+    try { state.autoplay = false; } catch (e) {}
+  }
+
+  function closeStudy() {
+    const ov = $("#study");
+    const frame = $("#study-frame");
+    if (!ov) return;
+    ov.classList.remove("show");
+    document.body.classList.remove("study-open");
+    if (frame) frame.src = "about:blank";
+  }
+
   function bindChrome() {
     const themeBtn = $("#theme");
     if (themeBtn) themeBtn.addEventListener("click", (e) => {
@@ -1728,6 +1806,7 @@
       toggleTheme();
     });
     injectTocChrome();
+    injectStudyChrome();
     enhanceHud();
     enhanceOverviewShell();
     enhanceHelp();
@@ -1770,6 +1849,11 @@
     window.addEventListener("pointercancel", onPointerCancel);
     stage.addEventListener("click", onClick);
     ["help", "overview", "notes"].forEach((id) => $(`#${id}`).addEventListener("click", onBackdrop));
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.body.classList.contains("study-open")) {
+        e.preventDefault(); closeStudy();
+      }
+    });
     document.addEventListener("mousemove", pokeIdle);
     document.addEventListener("keydown", pokeIdle);
     window.addEventListener("resize", () => {
